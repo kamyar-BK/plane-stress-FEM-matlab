@@ -1,0 +1,33 @@
+function [shp,sdv]=Shapf(xi,eta,nn)
+%--------------------------------------------------------------------------
+% Shape functions shp(1:nn) and their local derivatives sdv(1:2,1:nn) at
+% the local coordinates (xi,eta), for an element with nn nodes.
+%
+% nn=4 : 4-noded quadrilateral
+% nn=8 : 8-noded quadrilateral
+%
+% The plotting function fecontour calls Shapf(xi,eta,nn), so keep this
+% argument list.
+%--------------------------------------------------------------------------
+if nn==4
+    shp(1:4)=0.25*[(1-xi)*(1-eta) (1+xi)*(1-eta) (1+xi)*(1+eta) (1-xi)*(1+eta)];
+    sdv(1:2,1:4)=0.25*[eta-1    1-eta   1+eta   -1-eta ;
+                        xi-1    -1-xi   1+xi     1-xi] ;
+elseif nn==8
+    shp(1:2:8)=-0.25*[(1-xi)*(1-eta)*(1+xi+eta) (1+xi)*(1-eta)*(1-xi+eta) ...
+        (1+xi)*(1+eta)*(1-xi-eta) (1-xi)*(1+eta)*(1+xi-eta)];
+    shp(2:2:8)=0.5*[(1-eta)*(1-(xi^2)) (1+xi)*(1-(eta^2)) ...
+        (1+eta)*(1-(xi^2)) (1-xi)*(1-(eta^2))];
+    sdv(1:2,1:8)=[xi*(0.5-0.5*eta)+(0.25*eta - 0.25*(eta^2)) ...
+                  xi*(eta-1) xi*(0.5-0.5*eta)+(0.25*(eta^2)-0.25*eta) ...
+                  0.5-0.5*(eta^2) xi*(0.5+0.5*eta)+(0.25*eta+0.25*(eta^2)) ...
+                  xi*(-1-eta) xi*(0.5+0.5*eta)-(0.25*eta+0.25*(eta^2)) ...
+                  0.5*(eta^2)-0.5;
+                  -0.25*(xi^2)+(xi*(0.25-0.5*eta))+0.5*eta ...
+                  0.5*(xi^2)-0.5 -0.25*(xi^2)+(xi*(0.5*eta-0.25))+0.5*eta ...
+                  -eta*xi-eta 0.25*(xi^2)+(xi*(0.5*eta+0.25))+0.5*eta ...
+                  -0.5*(xi^2)+0.5 0.25*(xi^2)-(xi*(0.5*eta+0.25))+0.5*eta ...
+                  eta*xi-eta];
+else
+    error('Shapf: nn must be 4 or 8')
+end
